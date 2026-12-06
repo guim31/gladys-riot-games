@@ -1,177 +1,1046 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Riot Games",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "League of Legends players: in game, champion, rank, games of the day, parental control.",
+    "fr": "Joueurs de League of Legends : en partie, champion, rang, parties du jour, contrôle parental.",
+    "de": "League-of-Legends-Spieler: im Spiel, Champion, Rang, Spiele des Tages, Jugendschutz.",
+    "es": "Jugadores de League of Legends: en partida, campeón, rango, partidas del día, control parental."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-riot-games:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-riot-games/main/cover.png",
+  "categories": ["multimedia"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Riot Games API key",
+        "fr": "Votre clé d'API Riot Games",
+        "de": "Dein Riot-Games-API-Schlüssel",
+        "es": "Su clave de API de Riot Games"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in on the Riot developer portal and register a \"Personal API Key\" product. The development key shown on the dashboard expires after 24 hours: it only suits a test.",
+        "fr": "Connectez-vous au portail développeur de Riot et enregistrez un produit « Personal API Key ». La clé de développement affichée sur le tableau de bord expire au bout de 24 h : elle ne sert qu'à un essai.",
+        "de": "Melde dich im Riot-Entwicklerportal an und registriere ein Produkt „Personal API Key“. Der Entwicklungsschlüssel auf dem Dashboard läuft nach 24 Stunden ab: Er taugt nur für einen Test.",
+        "es": "Inicie sesión en el portal de desarrolladores de Riot y registre un producto «Personal API Key». La clave de desarrollo del panel caduca a las 24 horas: solo sirve para una prueba."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://developer.riotgames.com/",
+          "label": {
+            "en": "Riot developer portal",
+            "fr": "Portail développeur Riot",
+            "de": "Riot-Entwicklerportal",
+            "es": "Portal de desarrolladores de Riot"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "Riot API key",
+        "fr": "Clé d'API Riot",
+        "de": "Riot-API-Schlüssel",
+        "es": "Clave de API de Riot"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Starts with RGAPI-.",
+        "fr": "Commence par RGAPI-.",
+        "de": "Beginnt mit RGAPI-.",
+        "es": "Empieza por RGAPI-."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "players",
+      "type": "string",
+      "label": {
+        "en": "Players to follow",
+        "fr": "Joueurs à suivre",
+        "de": "Zu verfolgende Spieler",
+        "es": "Jugadores a seguir"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Up to 10 Riot IDs (name#tag), separated by commas. Add @server for another server, e.g. Faker#KR1@kr.",
+        "fr": "Jusqu'à 10 Riot ID (nom#tag), séparés par des virgules. Ajoutez @serveur pour un autre serveur, ex. Faker#KR1@kr.",
+        "de": "Bis zu 10 Riot IDs (Name#Tag), durch Kommas getrennt. Für einen anderen Server @Server anhängen, z. B. Faker#KR1@kr.",
+        "es": "Hasta 10 Riot ID (nombre#tag), separados por comas. Añada @servidor para otro servidor, p. ej. Faker#KR1@kr."
+      },
+      "placeholder": {
+        "en": "e.g. Player One#EUW, Player Two#1234",
+        "fr": "ex. Joueur Un#EUW, Joueur Deux#1234",
+        "de": "z. B. Spieler Eins#EUW, Spieler Zwei#1234",
+        "es": "p. ej. Jugador Uno#EUW, Jugador Dos#1234"
+      },
+      "required": true
     },
     {
-      "key": "unit",
+      "key": "platform",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Server",
+        "fr": "Serveur",
+        "de": "Server",
+        "es": "Servidor"
+      },
+      "description": {
+        "en": "League of Legends server of the players (unless @server is given).",
+        "fr": "Serveur League of Legends des joueurs (sauf @serveur précisé).",
+        "de": "League-of-Legends-Server der Spieler (sofern kein @Server angegeben ist).",
+        "es": "Servidor de League of Legends de los jugadores (salvo si se indica @servidor)."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "euw1",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "euw1",
+          "label": {
+            "en": "Europe West (EUW)",
+            "fr": "Europe Ouest (EUW)",
+            "de": "Europa West (EUW)",
+            "es": "Europa Oeste (EUW)"
+          }
+        },
+        {
+          "value": "eun1",
+          "label": {
+            "en": "Europe Nordic & East (EUNE)",
+            "fr": "Europe Nord et Est (EUNE)",
+            "de": "Europa Nord & Ost (EUNE)",
+            "es": "Europa Nórdica y Este (EUNE)"
+          }
+        },
+        {
+          "value": "tr1",
+          "label": {
+            "en": "Turkey (TR)",
+            "fr": "Turquie (TR)",
+            "de": "Türkei (TR)",
+            "es": "Turquía (TR)"
+          }
+        },
+        {
+          "value": "ru",
+          "label": {
+            "en": "Russia (RU)",
+            "fr": "Russie (RU)",
+            "de": "Russland (RU)",
+            "es": "Rusia (RU)"
+          }
+        },
+        {
+          "value": "me1",
+          "label": {
+            "en": "Middle East (ME)",
+            "fr": "Moyen-Orient (ME)",
+            "de": "Naher Osten (ME)",
+            "es": "Oriente Medio (ME)"
+          }
+        },
+        {
+          "value": "na1",
+          "label": {
+            "en": "North America (NA)",
+            "fr": "Amérique du Nord (NA)",
+            "de": "Nordamerika (NA)",
+            "es": "Norteamérica (NA)"
+          }
+        },
+        {
+          "value": "br1",
+          "label": {
+            "en": "Brazil (BR)",
+            "fr": "Brésil (BR)",
+            "de": "Brasilien (BR)",
+            "es": "Brasil (BR)"
+          }
+        },
+        {
+          "value": "la1",
+          "label": {
+            "en": "Latin America North (LAN)",
+            "fr": "Amérique latine Nord (LAN)",
+            "de": "Lateinamerika Nord (LAN)",
+            "es": "Latinoamérica Norte (LAN)"
+          }
+        },
+        {
+          "value": "la2",
+          "label": {
+            "en": "Latin America South (LAS)",
+            "fr": "Amérique latine Sud (LAS)",
+            "de": "Lateinamerika Süd (LAS)",
+            "es": "Latinoamérica Sur (LAS)"
+          }
+        },
+        {
+          "value": "kr",
+          "label": {
+            "en": "Korea (KR)",
+            "fr": "Corée (KR)",
+            "de": "Korea (KR)",
+            "es": "Corea (KR)"
+          }
+        },
+        {
+          "value": "jp1",
+          "label": {
+            "en": "Japan (JP)",
+            "fr": "Japon (JP)",
+            "de": "Japan (JP)",
+            "es": "Japón (JP)"
+          }
+        },
+        {
+          "value": "oc1",
+          "label": {
+            "en": "Oceania (OCE)",
+            "fr": "Océanie (OCE)",
+            "de": "Ozeanien (OCE)",
+            "es": "Oceanía (OCE)"
+          }
+        },
+        {
+          "value": "sg2",
+          "label": {
+            "en": "South-East Asia (SEA)",
+            "fr": "Asie du Sud-Est (SEA)",
+            "de": "Südostasien (SEA)",
+            "es": "Sudeste Asiático (SEA)"
+          }
+        },
+        {
+          "value": "tw2",
+          "label": {
+            "en": "Taiwan (TW)",
+            "fr": "Taïwan (TW)",
+            "de": "Taiwan (TW)",
+            "es": "Taiwán (TW)"
+          }
+        },
+        {
+          "value": "vn2",
+          "label": {
+            "en": "Vietnam (VN)",
+            "fr": "Viêt Nam (VN)",
+            "de": "Vietnam (VN)",
+            "es": "Vietnam (VN)"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "refresh_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Riot is asked whether the players are in game. Two minutes at least, for the limits of a personal key.",
+        "fr": "Fréquence à laquelle Riot est interrogé pour savoir si les joueurs sont en partie. Deux minutes au moins, pour les limites d'une clé personnelle.",
+        "de": "Wie oft Riot gefragt wird, ob die Spieler im Spiel sind. Mindestens zwei Minuten, wegen der Limits eines persönlichen Schlüssels.",
+        "es": "Con qué frecuencia se pregunta a Riot si los jugadores están en partida. Dos minutos como mínimo, por los límites de una clave personal."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "120",
+      "options": [
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "180",
+          "label": {
+            "en": "3 minutes",
+            "fr": "3 minutes",
+            "de": "3 Minuten",
+            "es": "3 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "600",
+          "label": {
+            "en": "10 minutes",
+            "fr": "10 minutes",
+            "de": "10 Minuten",
+            "es": "10 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the feature names",
+        "fr": "Langue des noms de fonctionnalités",
+        "de": "Sprache der Funktionsnamen",
+        "es": "Idioma de los nombres de funciones"
+      },
+      "description": {
+        "en": "Also used for champion names and the texts sent to scenes.",
+        "fr": "Sert aussi aux noms des champions et aux textes envoyés aux scènes.",
+        "de": "Gilt auch für die Namen der Champions und die Texte an die Szenen.",
+        "es": "También se usa para los nombres de campeones y los textos enviados a las escenas."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_players",
+      "label": {
+        "en": "Check the players",
+        "fr": "Vérifier les joueurs",
+        "de": "Spieler prüfen",
+        "es": "Comprobar los jugadores"
+      },
+      "description": {
+        "en": "Checks the API key and looks up every Riot ID entered.",
+        "fr": "Vérifie la clé d'API et recherche chaque Riot ID saisi.",
+        "de": "Prüft den API-Schlüssel und sucht jede eingegebene Riot ID.",
+        "es": "Verifica la clave de API y busca cada Riot ID introducido."
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "game_started",
+      "label": {
+        "en": "Game starts",
+        "fr": "Début de partie",
+        "de": "Spielbeginn",
+        "es": "Inicio de partida"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A followed player enters a League of Legends game (seen at the next refresh).",
+        "fr": "Un joueur suivi entre dans une partie de League of Legends (vu au rafraîchissement suivant).",
+        "de": "Ein verfolgter Spieler startet ein League-of-Legends-Spiel (bei der nächsten Aktualisierung erkannt).",
+        "es": "Un jugador seguido entra en una partida de League of Legends (detectado en la siguiente actualización)."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "player",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Player",
+            "fr": "Joueur",
+            "de": "Spieler",
+            "es": "Jugador"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "player_name",
+          "type": "string",
+          "label": {
+            "en": "Player name",
+            "fr": "Nom du joueur",
+            "de": "Spielername",
+            "es": "Nombre del jugador"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "champion",
+          "type": "string",
+          "label": {
+            "en": "Champion",
+            "fr": "Champion",
+            "de": "Champion",
+            "es": "Campeón"
+          }
+        },
+        {
+          "key": "game_mode",
+          "type": "string",
+          "label": {
+            "en": "Game mode",
+            "fr": "Mode de jeu",
+            "de": "Spielmodus",
+            "es": "Modo de juego"
+          }
+        }
+      ]
+    },
+    {
+      "key": "game_ended",
+      "label": {
+        "en": "Game ends",
+        "fr": "Fin de partie",
+        "de": "Spielende",
+        "es": "Fin de partida"
+      },
+      "description": {
+        "en": "A followed player finishes a game, with its result once Riot publishes the match (a few minutes).",
+        "fr": "Un joueur suivi termine une partie, avec son résultat dès que Riot publie le match (quelques minutes).",
+        "de": "Ein verfolgter Spieler beendet ein Spiel, mit dem Ergebnis, sobald Riot das Match veröffentlicht (einige Minuten).",
+        "es": "Un jugador seguido termina una partida, con su resultado en cuanto Riot publica el partido (unos minutos)."
+      },
+      "fields": [
+        {
+          "key": "player",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Player",
+            "fr": "Joueur",
+            "de": "Spieler",
+            "es": "Jugador"
+          }
+        },
+        {
+          "key": "result",
+          "type": "select",
+          "label": {
+            "en": "Result",
+            "fr": "Résultat",
+            "de": "Ergebnis",
+            "es": "Resultado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "win",
+              "label": {
+                "en": "Victory",
+                "fr": "Victoire",
+                "de": "Sieg",
+                "es": "Victoria"
+              }
+            },
+            {
+              "value": "loss",
+              "label": {
+                "en": "Defeat",
+                "fr": "Défaite",
+                "de": "Niederlage",
+                "es": "Derrota"
+              }
+            },
+            {
+              "value": "remake",
+              "label": {
+                "en": "Remake",
+                "fr": "Remake",
+                "de": "Remake",
+                "es": "Remake"
+              }
+            },
+            {
+              "value": "unknown",
+              "label": {
+                "en": "Unknown",
+                "fr": "Inconnu",
+                "de": "Unbekannt",
+                "es": "Desconocido"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "player_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Player name",
+            "fr": "Nom du joueur",
+            "de": "Spielername",
+            "es": "Nombre del jugador"
+          }
+        },
+        {
+          "key": "result_label",
+          "type": "string",
+          "label": {
+            "en": "Result",
+            "fr": "Résultat",
+            "de": "Ergebnis",
+            "es": "Resultado"
+          }
+        },
+        {
+          "key": "champion",
+          "type": "string",
+          "label": {
+            "en": "Champion",
+            "fr": "Champion",
+            "de": "Champion",
+            "es": "Campeón"
+          }
+        },
+        {
+          "key": "game_mode",
+          "type": "string",
+          "label": {
+            "en": "Game mode",
+            "fr": "Mode de jeu",
+            "de": "Spielmodus",
+            "es": "Modo de juego"
+          }
+        },
+        {
+          "key": "kills",
+          "type": "number",
+          "label": {
+            "en": "Kills",
+            "fr": "Éliminations",
+            "de": "Kills",
+            "es": "Asesinatos"
+          }
+        },
+        {
+          "key": "deaths",
+          "type": "number",
+          "label": {
+            "en": "Deaths",
+            "fr": "Morts",
+            "de": "Tode",
+            "es": "Muertes"
+          }
+        },
+        {
+          "key": "assists",
+          "type": "number",
+          "label": {
+            "en": "Assists",
+            "fr": "Assistances",
+            "de": "Assists",
+            "es": "Asistencias"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Game length (minutes)",
+            "fr": "Durée de la partie (minutes)",
+            "de": "Spieldauer (Minuten)",
+            "es": "Duración de la partida (minutos)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "rank_changed",
+      "label": {
+        "en": "Rank changes",
+        "fr": "Changement de rang",
+        "de": "Rangänderung",
+        "es": "Cambio de rango"
+      },
+      "description": {
+        "en": "A followed player is promoted or demoted (tier or division) in a ranked queue.",
+        "fr": "Un joueur suivi monte ou descend (palier ou division) dans une file classée.",
+        "de": "Ein verfolgter Spieler steigt in einer Ranglisten-Warteschlange auf oder ab (Stufe oder Division).",
+        "es": "Un jugador seguido sube o baja (nivel o división) en una cola clasificatoria."
+      },
+      "fields": [
+        {
+          "key": "player",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Player",
+            "fr": "Joueur",
+            "de": "Spieler",
+            "es": "Jugador"
+          }
+        },
+        {
+          "key": "queue",
+          "type": "select",
+          "label": {
+            "en": "Queue",
+            "fr": "File",
+            "de": "Warteschlange",
+            "es": "Cola"
+          },
+          "options": [
+            {
+              "value": "solo",
+              "label": {
+                "en": "Solo/Duo",
+                "fr": "Solo/Duo",
+                "de": "Solo/Duo",
+                "es": "Solo/Dúo"
+              }
+            },
+            {
+              "value": "flex",
+              "label": {
+                "en": "Flex",
+                "fr": "Flexible",
+                "de": "Flex",
+                "es": "Flexible"
+              }
+            }
+          ]
+        },
+        {
+          "key": "direction",
+          "type": "select",
+          "label": {
+            "en": "Direction",
+            "fr": "Sens",
+            "de": "Richtung",
+            "es": "Sentido"
+          },
+          "options": [
+            {
+              "value": "up",
+              "label": {
+                "en": "Promotion",
+                "fr": "Promotion",
+                "de": "Aufstieg",
+                "es": "Ascenso"
+              }
+            },
+            {
+              "value": "down",
+              "label": {
+                "en": "Demotion",
+                "fr": "Rétrogradation",
+                "de": "Abstieg",
+                "es": "Descenso"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "player_name",
+          "type": "string",
+          "label": {
+            "en": "Player name",
+            "fr": "Nom du joueur",
+            "de": "Spielername",
+            "es": "Nombre del jugador"
+          }
+        },
+        {
+          "key": "queue_name",
+          "type": "string",
+          "label": {
+            "en": "Queue",
+            "fr": "File",
+            "de": "Warteschlange",
+            "es": "Cola"
+          }
+        },
+        {
+          "key": "old_rank",
+          "type": "string",
+          "label": {
+            "en": "Previous rank",
+            "fr": "Rang précédent",
+            "de": "Vorheriger Rang",
+            "es": "Rango anterior"
+          }
+        },
+        {
+          "key": "new_rank",
+          "type": "string",
+          "label": {
+            "en": "New rank",
+            "fr": "Nouveau rang",
+            "de": "Neuer Rang",
+            "es": "Nuevo rango"
+          }
+        },
+        {
+          "key": "lp",
+          "type": "number",
+          "label": {
+            "en": "League points",
+            "fr": "Points de ligue",
+            "de": "Ligapunkte",
+            "es": "Puntos de liga"
+          }
+        }
+      ]
+    },
+    {
+      "key": "games_today",
+      "label": {
+        "en": "Games of the day reached",
+        "fr": "Parties du jour atteintes",
+        "de": "Spiele des Tages erreicht",
+        "es": "Partidas del día alcanzadas"
+      },
+      "description": {
+        "en": "A followed player has finished the chosen number of games today (parental control). Fires once per day.",
+        "fr": "Un joueur suivi a terminé le nombre de parties choisi aujourd'hui (contrôle parental). Une seule fois par jour.",
+        "de": "Ein verfolgter Spieler hat heute die gewählte Anzahl Spiele beendet (Jugendschutz). Einmal pro Tag.",
+        "es": "Un jugador seguido ha terminado hoy el número de partidas elegido (control parental). Una vez al día."
+      },
+      "fields": [
+        {
+          "key": "player",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Player",
+            "fr": "Joueur",
+            "de": "Spieler",
+            "es": "Jugador"
+          }
+        },
+        {
+          "key": "games",
+          "type": "select",
+          "required": true,
+          "label": {
+            "en": "Number of games",
+            "fr": "Nombre de parties",
+            "de": "Anzahl Spiele",
+            "es": "Número de partidas"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "en": "1 game",
+                "fr": "1 partie",
+                "de": "1 Spiel",
+                "es": "1 partida"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "en": "2 games",
+                "fr": "2 parties",
+                "de": "2 Spiele",
+                "es": "2 partidas"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "3 games",
+                "fr": "3 parties",
+                "de": "3 Spiele",
+                "es": "3 partidas"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "en": "4 games",
+                "fr": "4 parties",
+                "de": "4 Spiele",
+                "es": "4 partidas"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "5 games",
+                "fr": "5 parties",
+                "de": "5 Spiele",
+                "es": "5 partidas"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6 games",
+                "fr": "6 parties",
+                "de": "6 Spiele",
+                "es": "6 partidas"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8 games",
+                "fr": "8 parties",
+                "de": "8 Spiele",
+                "es": "8 partidas"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10 games",
+                "fr": "10 parties",
+                "de": "10 Spiele",
+                "es": "10 partidas"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "player_name",
+          "type": "string",
+          "label": {
+            "en": "Player name",
+            "fr": "Nom du joueur",
+            "de": "Spielername",
+            "es": "Nombre del jugador"
+          }
+        },
+        {
+          "key": "games_today",
+          "type": "number",
+          "label": {
+            "en": "Games today",
+            "fr": "Parties du jour",
+            "de": "Spiele heute",
+            "es": "Partidas de hoy"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_player_status",
+      "label": {
+        "en": "Read a League of Legends player",
+        "fr": "Lire un joueur League of Legends",
+        "de": "League-of-Legends-Spieler lesen",
+        "es": "Leer un jugador de League of Legends"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Gives whether the player is in game, the champion, the rank and the games of the day to the next steps of the scene.",
+        "fr": "Donne aux étapes suivantes de la scène si le joueur est en partie, son champion, son rang et ses parties du jour.",
+        "de": "Gibt an die nächsten Schritte der Szene weiter, ob der Spieler im Spiel ist, seinen Champion, seinen Rang und seine Spiele des Tages.",
+        "es": "Pasa a los pasos siguientes de la escena si el jugador está en partida, su campeón, su rango y sus partidas del día."
+      },
+      "timeout_seconds": 10,
       "fields": [
         {
-          "key": "device",
+          "key": "player",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Player",
+            "fr": "Joueur",
+            "de": "Spieler",
+            "es": "Jugador"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "player_name",
+          "type": "string",
+          "label": {
+            "en": "Player name",
+            "fr": "Nom du joueur",
+            "de": "Spielername",
+            "es": "Nombre del jugador"
+          }
+        },
+        {
+          "key": "in_game",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "In game",
+            "fr": "En partie",
+            "de": "Im Spiel",
+            "es": "En partida"
+          }
+        },
+        {
+          "key": "champion",
+          "type": "string",
+          "label": {
+            "en": "Champion",
+            "fr": "Champion",
+            "de": "Champion",
+            "es": "Campeón"
+          }
+        },
+        {
+          "key": "game_mode",
+          "type": "string",
+          "label": {
+            "en": "Game mode",
+            "fr": "Mode de jeu",
+            "de": "Spielmodus",
+            "es": "Modo de juego"
+          }
+        },
+        {
+          "key": "game_minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes in game",
+            "fr": "Minutes de jeu",
+            "de": "Minuten im Spiel",
+            "es": "Minutos de partida"
+          }
+        },
+        {
+          "key": "solo_rank",
+          "type": "string",
+          "label": {
+            "en": "Solo/Duo rank",
+            "fr": "Rang Solo/Duo",
+            "de": "Rang Solo/Duo",
+            "es": "Rango Solo/Dúo"
+          }
+        },
+        {
+          "key": "solo_lp",
+          "type": "number",
+          "label": {
+            "en": "Solo/Duo LP",
+            "fr": "LP Solo/Duo",
+            "de": "LP Solo/Duo",
+            "es": "PL Solo/Dúo"
+          }
+        },
+        {
+          "key": "last_result",
+          "type": "string",
+          "label": {
+            "en": "Last result (win, loss, remake)",
+            "fr": "Dernier résultat (win, loss, remake)",
+            "de": "Letztes Ergebnis (win, loss, remake)",
+            "es": "Último resultado (win, loss, remake)"
+          }
+        },
+        {
+          "key": "games_today",
+          "type": "number",
+          "label": {
+            "en": "Games today",
+            "fr": "Parties du jour",
+            "de": "Spiele heute",
+            "es": "Partidas de hoy"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "players",
+      "label": {
+        "en": "League of Legends",
+        "fr": "League of Legends",
+        "de": "League of Legends",
+        "es": "League of Legends"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Who is in game, on which champion and for how long, the ranks and the games of the day.",
+        "fr": "Qui est en partie, avec quel champion et depuis quand, les rangs et les parties du jour.",
+        "de": "Wer im Spiel ist, mit welchem Champion und wie lange, die Ränge und die Spiele des Tages.",
+        "es": "Quién está en partida, con qué campeón y desde cuándo, los rangos y las partidas del día."
+      },
+      "icon": "play",
+      "settings": [
+        {
+          "key": "show_summary",
+          "type": "boolean",
+          "label": {
+            "en": "Show the totals",
+            "fr": "Afficher les totaux",
+            "de": "Summen anzeigen",
+            "es": "Mostrar los totales"
+          },
+          "description": {
+            "en": "Players in game and games of the day, above the list.",
+            "fr": "Joueurs en partie et parties du jour, au-dessus de la liste.",
+            "de": "Spieler im Spiel und Spiele des Tages, über der Liste.",
+            "es": "Jugadores en partida y partidas del día, encima de la lista."
+          },
+          "required": false,
+          "default": true
+        },
+        {
+          "key": "show_notes",
+          "type": "boolean",
+          "label": {
+            "en": "Show the notes",
+            "fr": "Afficher les remarques",
+            "de": "Hinweise anzeigen",
+            "es": "Mostrar las notas"
+          },
+          "description": {
+            "en": "Line under the list when Riot does not answer or players are left out.",
+            "fr": "Ligne sous la liste quand Riot ne répond pas ou que des joueurs sont omis.",
+            "de": "Zeile unter der Liste, wenn Riot nicht antwortet oder Spieler ausgelassen werden.",
+            "es": "Línea bajo la lista cuando Riot no responde o se omiten jugadores."
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }

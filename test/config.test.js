@@ -1,33 +1,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import {
+  DEFAULT_CONFIG,
+  isConfigured,
+  normalizeConfig,
+  parsePlayer,
+  splitPlayers,
+} from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
+test('normalizeConfig fills the defaults and drops unknown values', () => {
   assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+  const config = normalizeConfig({
+    api_key: '  RGAPI-x \n',
+    platform: ' NA1 ',
+    refresh_interval: '30',
+    language: 'it',
+  });
+  assert.equal(config.api_key, 'RGAPI-x');
+  assert.equal(config.platform, 'na1');
+  assert.equal(config.refresh_interval, '120', 'below two minutes is refused');
+  assert.equal(config.language, 'fr');
+  assert.equal(normalizeConfig({ platform: 'xx9' }).platform, 'euw1');
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('Riot IDs keep their spaces; commas, semicolons and lines separate them', () => {
+  assert.deepEqual(splitPlayers('Hide on bush#KR1, Player  One#EUW;\nplayer one#euw\n\n'), [
+    'Hide on bush#KR1',
+    'Player One#EUW',
+  ]);
+  assert.equal(isConfigured(normalizeConfig({ api_key: 'k', players: ' , ' })), false);
+  assert.equal(isConfigured(normalizeConfig({ api_key: 'k', players: 'Abc#EUW' })), true);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('parsePlayer reads name#tag and an optional @server', () => {
+  assert.deepEqual(parsePlayer('Hide on bush#KR1@kr', 'euw1'), {
+    gameName: 'Hide on bush',
+    tagLine: 'KR1',
+    platform: 'kr',
+  });
+  assert.deepEqual(parsePlayer('Player One # EUW', 'euw1'), {
+    gameName: 'Player One',
+    tagLine: 'EUW',
+    platform: 'euw1',
+  });
+  for (const bad of ['no-tag', '#EUW', 'Ab#EUW', 'Name#', 'Name#TOOLONG', 'Name#EUW@xx9']) {
+    assert.equal(parsePlayer(bad, 'euw1'), null, bad);
+  }
 });

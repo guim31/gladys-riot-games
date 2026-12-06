@@ -1,61 +1,99 @@
-# Demo Devices Template
+# Riot Games
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+## Overview
 
-## What you get
+This integration follows the **League of Legends** players you choose (yourself, your children, your friends): whether they are in game, on which champion and in which mode, their rank and league points in Solo/Duo and Flex, their wins and losses, the result of their last game and the number of games played today. Each player becomes a Gladys device, a dashboard widget shows them all at a glance, and scene triggers let Gladys react when a game starts or ends, when a rank changes, or when a player reaches a number of games in the day (parental control).
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+It reads the **official Riot Games API** (`api.riotgames.com`) with your own API key, read-only, and Data Dragon (`ddragon.leagueoflegends.com`) for the champion names. Not affiliated with Riot Games, Inc.: League of Legends and Riot Games are trademarks of Riot Games, Inc. This integration is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.
+
+Developed without the hardware (here, without a Riot API key): feedback welcome.
+
+**Valorant is not supported**: its match and rank data are only open to production keys with Riot Sign On (RSO), which a personal key does not have. The integration does not work around it.
+
+## Prerequisites
+
+- Gladys Assistant 5.1.0 or later, with Internet access.
+- A **Riot API key**. Sign in on [developer.riotgames.com](https://developer.riotgames.com/) with your Riot account. The **development key** shown on the dashboard expires after 24 hours: it is only good for a test. For everyday use, register a product of the **Personal API Key** type (Register Product, Personal API Key, describe it as "home automation for my household"); once Riot approves it, its key does not expire.
+- The **Riot IDs** of the players (`name#tag`, shown in the Riot client) and their League of Legends server.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+In Gladys, **Integrations**, **Riot Games**, **Configuration**:
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+| Field                         | Content                                                                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Riot API key                  | The key starting with `RGAPI-`. Stored in the Gladys configuration, sent in a header only, never written to the logs.                                                  |
+| Players to follow             | Up to 10 Riot IDs separated by commas, for example `Player One#EUW, Player Two#1234`. Add `@server` for a player of another server, for example `Hide on bush#KR1@kr`. |
+| Server                        | The League of Legends server of the players: Europe West by default.                                                                                                   |
+| Refresh interval              | 2 (default), 3, 5 or 10 minutes: how often Riot is asked whether each player is in game.                                                                               |
+| Language of the feature names | English, French (default), German or Spanish: feature names at creation, champion and queue names, texts sent to scenes.                                               |
 
-## Actions
+Then open the **Discovery** tab and add the players you want as devices. The **Check the players** button, below the configuration, checks the key and looks up every Riot ID.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+## Devices
 
-## Scenes
+One device per player, named "LoL" followed by the Riot ID. It is keyed on the player's PUUID: a renamed Riot ID keeps the same device. All features are read-only.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature                                  | Type    | Content                                                                         |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| In game                                  | Binary  | 1 while the player is in a game (custom games included).                        |
+| Champion                                 | Text    | The champion played, "None" out of game.                                        |
+| Game mode                                | Text    | The queue (Ranked Solo/Duo, ARAM, Arena…), "Not in game" otherwise.             |
+| Game start                               | Text    | Start time of the game in progress, in the time zone of Gladys.                 |
+| Solo/Duo rank, Flex rank                 | Text    | Tier and division (Gold II, Master…), "Unranked" before the placement games.    |
+| Solo/Duo LP, Flex LP                     | Counter | League points.                                                                  |
+| Solo/Duo wins, losses; Flex wins, losses | Counter | Ranked wins and losses of the season.                                           |
+| Last game                                | Text    | Result, champion and score of the last finished game: "Victory · Ahri · 7/2/9". |
+| Games today                              | Counter | Games finished since midnight, all queues; back to 0 at midnight.               |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+The binary and counter features can be used in the scene conditions of Gladys ("In game" equals 1, "Games today" above 3).
 
-## Dashboard
+## Widget
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+**League of Legends**: two tiles (players in game, games of the day) and one line per player (ten at most), under the name given in Gladys: champion, queue and minutes played while in game (green), Solo/Duo rank and LP otherwise. A note appears when Riot does not answer. The widget settings hide the tiles or the note. The widget shows the last refresh: it never calls Riot itself.
+
+## Scene triggers
+
+Every trigger can be narrowed to one player (empty: any player) and gives the player name to the scene.
+
+- **Game starts**: a player enters a game, seen at the next refresh. Variables: champion, game mode.
+- **Game ends**: a player finishes a game. The event waits for Riot to publish the match (usually one to three minutes) to carry its result; after 20 minutes without the match it fires with the result "unknown". Filter on the result (victory, defeat, remake, unknown). Variables: result (as text), champion, game mode, kills, deaths, assists, game length.
+- **Rank changes**: a promotion or demotion of tier or division, in Solo/Duo or Flex (filters on the queue and the direction). League points alone do not fire it; the first placement of a season is a promotion from "Unranked"; the season reset fires nothing. Variables: queue name, previous rank, new rank, league points.
+- **Games of the day reached**: the player has finished the chosen number of games today (1 to 10). Fires once per day and per threshold: create one scene per threshold you want, for example a warning at 3 and the console switched off at 5.
+
+## Scene action
+
+**Read a League of Legends player** gives the next steps of a scene: in game or not, champion, game mode, minutes in game, Solo/Duo rank and LP, last result (`win`, `loss`, `remake` or `unknown`) and games of the day. It answers from the last refresh, without calling Riot.
+
+## Configuration action
+
+**Check the players** checks the key and looks up every Riot ID entered, then lists them: found (with the server), unknown Riot ID, or not a Riot ID. A refused key, a rate limit or Riot not answering are shown in red.
+
+## Scene examples
+
+- Parental control: **Games of the day reached**, Léo, 3 games → send a message "Last game for today". Same with 4 games → switch off the TV socket.
+- **Game starts**, any player → dim the living room lights; **Game ends**, result Victory → play a sound.
+- **Rank changes**, direction Promotion → send a message with the player name and new rank variables of the trigger.
+
+## Refresh and Riot limits
+
+A personal key allows 20 requests per second and 100 per two minutes. Each refresh costs one request per player (is he in game?). The ranks and the games of the day are read at start, every 30 minutes and after each game (three or four requests per player). The integration spaces its own requests to stay under these limits, and pauses for the time Riot asks if it still gets a "429". Ten players at the two-minute interval stay well within the budget. Data Dragon (champion names) is read once a day, without the key.
+
+Riot's terms apply to your key: keep it to yourself, and do not use the integration to build a public service.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **"Riot refused the API key"**: the development key has expired (24 hours) or was regenerated. Paste the current key, or better a personal API key.
+- **A player is missing**: check the Riot ID (`name#tag`, the tag without `#`) and the server, with **Check the players**. A player of another server needs `@server`.
+- **"Game ends" comes a few minutes late**: Riot publishes the match a little after the end of the game; the event waits for it to carry the result.
+- **Champion shown as `#123`**: Data Dragon did not answer; the names come back at the next daily refresh.
+- The detailed logs appear with `LOG_LEVEL=debug`.
+
+## Limits
+
+- League of Legends only: no Valorant, no Teamfight Tactics.
+- A game shorter than the refresh interval may never show as "in game", but it still counts in the games of the day and the last game.
+- The ranks shown are the ones of Summoner's Rift (Solo/Duo and Flex); Arena and other modes have none.
+- Ten players at most.
+- The games of the day are the games **started** since midnight (Riot filters on the start): a game started at 23:50 counts for the day before.
+- Developed and tested against a simulated Riot API following its documentation, without a real key: feedback welcome.
