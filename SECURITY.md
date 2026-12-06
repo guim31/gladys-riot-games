@@ -30,6 +30,12 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The Riot API key stays in the Gladys configuration: the integration sends it to `*.api.riotgames.com` in the
+`X-Riot-Token` header only, never in a URL, never to Data Dragon, and never writes it to its logs or to `/data`.
+`/data/riot-state.json` holds the PUUIDs and Riot IDs of the followed players, their last ranks, games and
+results, and the champion names of Data Dragon. The container only makes outgoing HTTPS requests to
+`*.api.riotgames.com` and `ddragon.leagueoflegends.com`, and listens on no port.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the Riot Games services the integration talks to.

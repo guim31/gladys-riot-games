@@ -1,0 +1,87 @@
+{
+  "type": "champion",
+  "format": "standAloneComplex",
+  "version": "16.12.1",
+  "data": {
+    "Ahri": {
+      "version": "16.12.1",
+      "id": "Ahri",
+      "key": "103",
+      "name": "Ahri",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "LeeSin": {
+      "version": "16.12.1",
+      "id": "LeeSin",
+      "key": "64",
+      "name": "Lee Sin",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Morgana": {
+      "version": "16.12.1",
+      "id": "Morgana",
+      "key": "25",
+      "name": "Morgana",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Ashe": {
+      "version": "16.12.1",
+      "id": "Ashe",
+      "key": "22",
+      "name": "Ashe",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Thresh": {
+      "version": "16.12.1",
+      "id": "Thresh",
+      "key": "412",
+      "name": "Thresh",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Yasuo": {
+      "version": "16.12.1",
+      "id": "Yasuo",
+      "key": "157",
+      "name": "Yasuo",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Jinx": {
+      "version": "16.12.1",
+      "id": "Jinx",
+      "key": "222",
+      "name": "Jinx",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Lux": {
+      "version": "16.12.1",
+      "id": "Lux",
+      "key": "99",
+      "name": "Lux",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "Garen": {
+      "version": "16.12.1",
+      "id": "Garen",
+      "key": "86",
+      "name": "Garen",
+      "title": "…",
+      "tags": ["Mage"]
+    },
+    "MasterYi": {
+      "version": "16.12.1",
+      "id": "MasterYi",
+      "key": "11",
+      "name": "Maître Yi",
+      "title": "…",
+      "tags": ["Mage"]
+    }
+  }
+}

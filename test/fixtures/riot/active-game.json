@@ -1,0 +1,227 @@
+{
+  "gameId": 7123456789,
+  "mapId": 11,
+  "gameMode": "CLASSIC",
+  "gameType": "MATCHED",
+  "gameQueueConfigId": 420,
+  "participants": [
+    {
+      "puuid": "pTyGJMuHbEL31IeL2HPcHyGcFRl1SPnXNYvMIHa_2o76umfXfKm_r5kJP1VrT-1FJors_6ILi8IHn5",
+      "teamId": 100,
+      "spell1Id": 4,
+      "spell2Id": 12,
+      "championId": 103,
+      "profileIconId": 5000,
+      "riotId": "Player One#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "kxsC7tVO_HbkQfyy_KV5zjR3j1twdTKWTddB-XhkAS1voQG6yyzyN9zHYIa4UOrGNATMuDJawTgsu8",
+      "teamId": 100,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 64,
+      "profileIconId": 5001,
+      "riotId": "Player 2#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "PO-799nKSNrh9UCauSDmLhuVtcqcYezdZ_tDDj8hYs5suKcNd8Zra9A9sKPxZ9W3qLy7zKUVQDT7S8",
+      "teamId": 100,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 25,
+      "profileIconId": 5002,
+      "riotId": "Player 3#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "sTQCBNR3YbDgbleph1QHt61QTC4XATWS8PHp9NHfYjFM5DI4pZj59fhZ5R1Py4oJe2JbmPTuSgR7cM",
+      "teamId": 100,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 22,
+      "profileIconId": 5003,
+      "riotId": "Player 4#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "y-UcU3zr1ZtoLuCr64CxqlIOdNKhiFXiQ2hzT_pLjHX2JiCLhKcIhP6Br1iQFeOUhGXZnnal5WisCg",
+      "teamId": 100,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 412,
+      "profileIconId": 5004,
+      "riotId": "Player 5#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "EBCY8f5N3_ynbdrZRzsGQBJg3UHKwkflF6XUi5AhuqpfEnbtXAqwK8jZfALhLSzFyCmmdKTxp_TkSF",
+      "teamId": 200,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 157,
+      "profileIconId": 5005,
+      "riotId": "Player 6#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "2RCdKDFRuNw5GCf-hA6ILI8gJhead6_wJ9kFZJSqgmRB9H-iMb-lk777PZnK8Cl6J5ixaaJLShuQjO",
+      "teamId": 200,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 222,
+      "profileIconId": 5006,
+      "riotId": "Player 7#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "ud_-yDUA-5zmS1swoPqApryPZBlgvIyxJu2jGjNGkTfi3oYv2DzaKG05Rk-GQV81rkmghzem9yPVUJ",
+      "teamId": 200,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 99,
+      "profileIconId": 5007,
+      "riotId": "Player 8#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "a_c5q52RYfLWrLoevhZC0x0awirH_juQbLifxz53nCQE28-AJy75fNcTTN6KFAQdEmQg3OMJmYxhcA",
+      "teamId": 200,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 86,
+      "profileIconId": 5008,
+      "riotId": "Player 9#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    },
+    {
+      "puuid": "Bm6jof8efD0nHCY_1Kgd2vd_Er1uyZAlIa_ZnYd7chlN_Xc-1HSyGbDS1GHXy5oOKVqYX7Enwvq4VN",
+      "teamId": 200,
+      "spell1Id": 4,
+      "spell2Id": 14,
+      "championId": 11,
+      "profileIconId": 5009,
+      "riotId": "Player 10#EUW",
+      "bot": false,
+      "gameCustomizationObjects": [],
+      "perks": {
+        "perkIds": [8112, 8139, 8138, 8135, 8345, 8347, 5008, 5008, 5002],
+        "perkStyle": 8100,
+        "perkSubStyle": 8300
+      }
+    }
+  ],
+  "observers": {
+    "encryptionKey": "0000000000000000000000000000000000000000"
+  },
+  "platformId": "EUW1",
+  "bannedChampions": [
+    {
+      "championId": 53,
+      "teamId": 100,
+      "pickTurn": 1
+    },
+    {
+      "championId": 266,
+      "teamId": 100,
+      "pickTurn": 2
+    },
+    {
+      "championId": 84,
+      "teamId": 100,
+      "pickTurn": 3
+    },
+    {
+      "championId": 555,
+      "teamId": 100,
+      "pickTurn": 4
+    },
+    {
+      "championId": 876,
+      "teamId": 100,
+      "pickTurn": 5
+    },
+    {
+      "championId": 350,
+      "teamId": 200,
+      "pickTurn": 6
+    },
+    {
+      "championId": 147,
+      "teamId": 200,
+      "pickTurn": 7
+    },
+    {
+      "championId": 888,
+      "teamId": 200,
+      "pickTurn": 8
+    },
+    {
+      "championId": 233,
+      "teamId": 200,
+      "pickTurn": 9
+    },
+    {
+      "championId": 893,
+      "teamId": 200,
+      "pickTurn": 10
+    }
+  ],
+  "gameStartTime": 1781546400000,
+  "gameLength": 312
+}

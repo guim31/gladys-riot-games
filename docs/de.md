@@ -1,0 +1,98 @@
+# Riot Games
+
+## Überblick
+
+Diese Integration verfolgt die **League-of-Legends**-Spieler, die du auswählst (dich, deine Kinder, deine Freunde): ob sie im Spiel sind, mit welchem Champion und in welchem Modus, ihren Rang und ihre Ligapunkte in Solo/Duo und Flex, ihre Siege und Niederlagen, das Ergebnis ihres letzten Spiels und die Anzahl der heute gespielten Spiele. Jeder Spieler wird ein Gladys-Gerät, ein Dashboard-Widget zeigt alle auf einen Blick, und Szenen-Auslöser lassen Gladys auf Spielbeginn und Spielende, eine Rangänderung oder eine erreichte Anzahl Spiele am Tag reagieren (Jugendschutz).
+
+Die Integration liest die **offizielle Riot-Games-API** (`api.riotgames.com`) mit deinem eigenen Schlüssel, nur lesend, und Data Dragon (`ddragon.leagueoflegends.com`) für die Namen der Champions. Nicht mit Riot Games, Inc. verbunden: League of Legends und Riot Games sind Marken von Riot Games, Inc. Diese Integration wird nicht von Riot Games unterstützt und spiegelt nicht die Ansichten von Riot Games oder von offiziell an Riot-Games-Produkten Beteiligten wider.
+
+Ohne die Hardware entwickelt (hier: ohne Riot-API-Schlüssel): Rückmeldungen willkommen.
+
+**Valorant wird nicht unterstützt**: Seine Match- und Rangdaten sind nur Produktionsschlüsseln mit Riot Sign On (RSO) zugänglich, die ein persönlicher Schlüssel nicht hat. Die Integration umgeht das nicht.
+
+## Voraussetzungen
+
+- Gladys Assistant 5.1.0 oder neuer, mit Internetzugang.
+- Ein **Riot-API-Schlüssel**. Melde dich auf [developer.riotgames.com](https://developer.riotgames.com/) mit deinem Riot-Konto an. Der **Entwicklungsschlüssel** auf dem Dashboard läuft nach 24 Stunden ab: Er taugt nur für einen Test. Für den Alltag registrierst du ein Produkt vom Typ **Personal API Key** (Register Product, Personal API Key, beschrieben etwa als „Hausautomation für meinen Haushalt“); sobald Riot es genehmigt, läuft sein Schlüssel nicht ab.
+- Die **Riot IDs** der Spieler (`Name#Tag`, im Riot-Client angezeigt) und ihr League-of-Legends-Server.
+
+## Konfiguration
+
+In Gladys: **Integrationen**, **Riot Games**, **Konfiguration**:
+
+| Feld                       | Inhalt                                                                                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Riot-API-Schlüssel         | Der Schlüssel, der mit `RGAPI-` beginnt. In der Gladys-Konfiguration gespeichert, nur in einem Header gesendet, nie in die Protokolle geschrieben.                                      |
+| Zu verfolgende Spieler     | Bis zu 10 Riot IDs, durch Kommas getrennt, zum Beispiel `Spieler Eins#EUW, Spieler Zwei#1234`. Für einen Spieler eines anderen Servers `@Server` anhängen, z. B. `Hide on bush#KR1@kr`. |
+| Server                     | Der League-of-Legends-Server der Spieler: standardmäßig Europa West.                                                                                                                    |
+| Aktualisierungsintervall   | 2 (Standard), 3, 5 oder 10 Minuten: wie oft Riot gefragt wird, ob jeder Spieler im Spiel ist.                                                                                           |
+| Sprache der Funktionsnamen | Englisch, Französisch (Standard), Deutsch oder Spanisch: Funktionsnamen bei der Erstellung, Namen der Champions und Warteschlangen, Texte an die Szenen.                                |
+
+Öffne danach den Tab **Entdecken** und füge die gewünschten Spieler als Geräte hinzu. Die Schaltfläche **Spieler prüfen** unter der Konfiguration prüft den Schlüssel und sucht jede Riot ID.
+
+## Geräte
+
+Ein Gerät pro Spieler, „LoL“ gefolgt von der Riot ID. Es hängt an der PUUID des Spielers: Eine umbenannte Riot ID behält dasselbe Gerät. Alle Funktionen sind nur lesbar.
+
+| Funktion                                | Typ    | Inhalt                                                                             |
+| --------------------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| Im Spiel                                | Binär  | 1 während eines Spiels (benutzerdefinierte Spiele inbegriffen).                    |
+| Champion                                | Text   | Der gespielte Champion, „Keiner“ außerhalb eines Spiels.                           |
+| Spielmodus                              | Text   | Die Warteschlange (Ranked Solo/Duo, ARAM, Arena…), sonst „Nicht im Spiel“.         |
+| Spielbeginn                             | Text   | Startzeit des laufenden Spiels, in der Zeitzone von Gladys.                        |
+| Rang Solo/Duo, Rang Flex                | Text   | Stufe und Division (Gold II, Meister…), „Unplatziert“ vor den Platzierungsspielen. |
+| LP Solo/Duo, LP Flex                    | Zähler | Ligapunkte.                                                                        |
+| Siege und Niederlagen Solo/Duo und Flex | Zähler | Ranglisten-Siege und -Niederlagen der Saison.                                      |
+| Letztes Spiel                           | Text   | Ergebnis, Champion und Score des letzten beendeten Spiels: „Sieg · Ahri · 7/2/9“.  |
+| Spiele heute                            | Zähler | Seit Mitternacht beendete Spiele, alle Warteschlangen; um Mitternacht wieder 0.    |
+
+Die binären Funktionen und Zähler kannst du in den Szenenbedingungen von Gladys nutzen („Im Spiel“ gleich 1, „Spiele heute“ über 3).
+
+## Widget
+
+**League of Legends**: zwei Kacheln (Spieler im Spiel, Spiele des Tages) und eine Zeile pro Spieler (höchstens zehn), unter dem in Gladys vergebenen Namen: Champion, Warteschlange und gespielte Minuten während eines Spiels (grün), sonst Rang Solo/Duo und LP. Ein Hinweis erscheint, wenn Riot nicht antwortet. Die Widget-Einstellungen blenden die Kacheln oder den Hinweis aus. Das Widget zeigt die letzte Aktualisierung: Es fragt Riot nie selbst.
+
+## Szenen-Auslöser
+
+Jeder Auslöser lässt sich auf einen Spieler beschränken (leer: beliebiger Spieler) und gibt den Spielernamen an die Szene.
+
+- **Spielbeginn**: Ein Spieler startet ein Spiel, bei der nächsten Aktualisierung erkannt. Variablen: Champion, Spielmodus.
+- **Spielende**: Ein Spieler beendet ein Spiel. Das Ereignis wartet, bis Riot das Match veröffentlicht (meist ein bis drei Minuten), um das Ergebnis mitzuliefern; nach 20 Minuten ohne Match wird es mit dem Ergebnis „unbekannt“ ausgelöst. Filter auf das Ergebnis (Sieg, Niederlage, Remake, unbekannt). Variablen: Ergebnis, Champion, Spielmodus, Kills, Tode, Assists, Spieldauer.
+- **Rangänderung**: ein Auf- oder Abstieg der Stufe oder Division, in Solo/Duo oder Flex (Filter auf Warteschlange und Richtung). Ligapunkte allein lösen ihn nicht aus; die erste Platzierung einer Saison ist ein Aufstieg von „Unplatziert“; der Saison-Reset löst nichts aus. Variablen: Warteschlange, vorheriger Rang, neuer Rang, Ligapunkte.
+- **Spiele des Tages erreicht**: Der Spieler hat heute die gewählte Anzahl Spiele beendet (1 bis 10). Einmal pro Tag und pro Schwelle: Leg eine Szene pro gewünschter Schwelle an, zum Beispiel eine Warnung bei 3 und die Konsole aus bei 5.
+
+## Szenen-Aktion
+
+**League-of-Legends-Spieler lesen** gibt an die nächsten Schritte einer Szene weiter: im Spiel oder nicht, Champion, Spielmodus, Minuten im Spiel, Rang und LP Solo/Duo, letztes Ergebnis (`win`, `loss`, `remake` oder `unknown`) und Spiele des Tages. Die Antwort kommt aus der letzten Aktualisierung, ohne Riot zu fragen.
+
+## Konfigurationsaktion
+
+**Spieler prüfen** prüft den Schlüssel und sucht jede eingegebene Riot ID, dann listet es sie auf: gefunden (mit Server), Riot ID existiert nicht oder keine Riot ID. Ein abgelehnter Schlüssel, ein Anfragelimit oder ein nicht antwortendes Riot erscheinen rot.
+
+## Szenenbeispiele
+
+- Jugendschutz: **Spiele des Tages erreicht**, Léo, 3 Spiele → Nachricht „Letztes Spiel für heute“ senden. Ebenso bei 4 Spielen → die Steckdose des Fernsehers ausschalten.
+- **Spielbeginn**, beliebiger Spieler → das Wohnzimmerlicht dimmen; **Spielende**, Ergebnis Sieg → einen Ton abspielen.
+- **Rangänderung**, Richtung Aufstieg → „{{player_name}} ist jetzt {{new_rank}}“ senden.
+
+## Aktualisierung und Riot-Limits
+
+Ein persönlicher Schlüssel erlaubt 20 Anfragen pro Sekunde und 100 pro zwei Minuten. Jede Aktualisierung kostet eine Anfrage pro Spieler (ist er im Spiel?). Ränge und Spiele des Tages werden beim Start, alle 30 Minuten und nach jedem Spiel gelesen (drei oder vier Anfragen pro Spieler). Die Integration verteilt ihre Anfragen selbst, um unter diesen Limits zu bleiben, und pausiert so lange, wie Riot es verlangt, falls doch ein „429“ kommt. Zehn Spieler im Zwei-Minuten-Intervall bleiben deutlich im Budget. Data Dragon (Namen der Champions) wird einmal am Tag gelesen, ohne Schlüssel.
+
+Für deinen Schlüssel gelten die Bedingungen von Riot: Behalte ihn für dich und nutze die Integration nicht für einen öffentlichen Dienst.
+
+## Fehlerbehebung
+
+- **„Riot hat den API-Schlüssel abgelehnt“**: Der Entwicklungsschlüssel ist abgelaufen (24 Stunden) oder wurde neu erzeugt. Füge den aktuellen Schlüssel ein, besser einen persönlichen Schlüssel.
+- **Ein Spieler fehlt**: Prüfe die Riot ID (`Name#Tag`, der Tag ohne `#`) und den Server mit **Spieler prüfen**. Ein Spieler eines anderen Servers braucht `@Server`.
+- **„Spielende“ kommt ein paar Minuten später**: Riot veröffentlicht das Match kurz nach dem Spielende; das Ereignis wartet darauf, um das Ergebnis mitzuliefern.
+- **Champion als `#123` angezeigt**: Data Dragon hat nicht geantwortet; die Namen kommen bei der nächsten täglichen Aktualisierung zurück.
+- Die ausführlichen Protokolle erscheinen mit `LOG_LEVEL=debug`.
+
+## Einschränkungen
+
+- Nur League of Legends: kein Valorant, kein Teamfight Tactics.
+- Ein Spiel, das kürzer ist als das Aktualisierungsintervall, erscheint eventuell nie als „im Spiel“, zählt aber trotzdem bei den Spielen des Tages und beim letzten Spiel.
+- Die angezeigten Ränge sind die der Kluft der Beschwörer (Solo/Duo und Flex); Arena und andere Modi haben keine.
+- Höchstens zehn Spieler.
+- Entwickelt und getestet gegen eine nach ihrer Dokumentation simulierte Riot-API, ohne echten Schlüssel: Rückmeldungen willkommen.

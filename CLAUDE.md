@@ -32,16 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
-.github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
+src/app.js                        the integration: refresh cycle, devices, events, actions, widget
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults), Riot ID parsing
+src/devices.js                    one device per player (PUUID), features and states
+src/tracker.js                    pure: game start/end, rank changes, games of the day, thresholds
+src/riot/client.js                Riot API + Data Dragon client, own rate limiter, typed errors
+src/riot/model.js                 pure: ranks, live game, match result
+src/riot/routing.js               platform -> regional hosts
+src/widgets.js                    the "League of Legends" widget (pure builder)
+src/i18n.js                       every text in en/fr/de/es (tiers, queues, results, messages)
+src/store.js, src/issues.js       /data/riot-state.json; repeated failures logged once
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, SDK fake Gladys + test/helpers/fakeRiot.js
+scripts/probe.mjs                 read-only probe of the real API (network, not a test)
 ```
 
 ## Rules
@@ -259,3 +263,19 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Riot Games (propre à cette intégration)
+
+- Clé dans l'en-tête `X-Riot-Token`. Clé inconnue ou absente : **401** (vérifié contre l'API réelle le 06/12/2026) ;
+  clé refusée ou expirée : 403. Les deux sont traités en `auth`. Une clé de développement expire en 24 h.
+- Limites d'une clé personnelle : 20/s et 100/2 min. Le client s'impose 18/s et 90/2 min (`LIMITS`) et attend ;
+  un 429 met le cycle en pause pour le `Retry-After`.
+- Routage : spectator et league sur la plateforme (`euw1`…), match sur la région (`europe`, `americas`, `asia`,
+  `sea`), account-v1 sans `sea` (on prend `asia`). Le match d'une partie vue en spectateur s'appelle
+  `<PLATEFORME>_<gameId>`.
+- Le match arrive dans match-v5 une à trois minutes après la fin : `game_ended` attend, puis part sans résultat
+  après 20 min. `gameStartTime` vaut 0 pendant l'écran de chargement : on garde l'heure de la première vue.
+- Valorant : rang et matchs réservés aux clés de production avec RSO, pas de contournement.
+- Les appareils ont `should_poll: false` (intervalle ≥ 2 min) : seul le minuteur du conteneur rafraîchit.
+- Les fixtures ne sont pas des réponses réelles (aucune clé disponible) : à remplacer par des captures anonymisées
+  dès qu'un utilisateur en fournit (`scripts/probe.mjs`).
