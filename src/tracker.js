@@ -72,6 +72,11 @@ export function observeLive(prev, live, platform, now) {
   const sameGame = prev.live && live && prev.live.gameId === live.gameId;
   if (prev.liveKnown) {
     if (prev.live && !sameGame) {
+      if (prev.pending) {
+        // Two games ended before the first result came: the older one goes
+        // out now, without result, rather than being lost.
+        events.push({ key: 'game_ended', game: prev.pending, result: null });
+      }
       // Ended: its result comes with the match, a little later.
       track.pending = {
         ...prev.live,
@@ -83,8 +88,12 @@ export function observeLive(prev, live, platform, now) {
       events.push({ key: 'game_started', game: live });
     }
   }
-  // Keep the first start time seen (the loading screen has none).
-  track.live = live && sameGame ? { ...live, startedAt: prev.live.startedAt } : live;
+  // Keep the first start time seen while Riot has none (loading screen),
+  // until Riot gives the real one.
+  track.live =
+    live && sameGame && (prev.live.startKnown || !live.startKnown)
+      ? { ...live, startedAt: prev.live.startedAt, startKnown: prev.live.startKnown }
+      : live;
   track.liveKnown = true;
   return { track, events };
 }
@@ -144,9 +153,11 @@ export function observeRanks(prev, ranks) {
  * @param {PlayerTrack} prev
  * @param {string} day
  * @param {number} count
+ * @param {{ silent?: boolean }} [options] silent: thresholds reached while the
+ *   container was not watching (first read of a new day) fire nothing
  */
-export function observeGamesToday(prev, day, count) {
-  const baseline = prev.day === null;
+export function observeGamesToday(prev, day, count, { silent = false } = {}) {
+  const baseline = prev.day === null || silent;
   const sameDay = prev.day === day;
   const track = {
     ...prev,

@@ -62,6 +62,9 @@ export const RESOLVE_PERIOD_MS = 24 * 60 * 60 * 1000;
 /** Champion names are read again from Data Dragon this often (new champions). */
 export const CHAMPIONS_PERIOD_MS = 24 * 60 * 60 * 1000;
 
+/** After a failed read of Data Dragon, the next try waits this long. */
+export const CHAMPIONS_RETRY_MS = 30 * 60 * 1000;
+
 /** An unchanged state is sent again this often, so Gladys keeps it recent. */
 export const HEARTBEAT_MS = 6 * 60 * 60 * 1000;
 
@@ -112,6 +115,8 @@ export function createApp({
   let timer = null;
   let stopped = false;
   let loaded = false;
+  /** Last failed read of Data Dragon: retried after CHAMPIONS_RETRY_MS, not every cycle. */
+  let championsFailedAt = null;
 
   const created = () => new Set((gladys.devices ?? []).map((device) => device.external_id));
   const isCreated = (puuid, set = created()) => set.has(playerIds(gladys, puuid).device);
@@ -153,12 +158,17 @@ export function createApp({
     ) {
       return;
     }
+    if (!force && championsFailedAt !== null && now() - championsFailedAt < CHAMPIONS_RETRY_MS) {
+      return;
+    }
     try {
       const { version, names } = await client.getChampionNames(config.language);
+      championsFailedAt = null;
       store.data.champions = { language: config.language, version, names, at: now() };
       issues.ok('ddragon', 'Champion names read again from Data Dragon');
     } catch (err) {
       // The cached names, even of another language, beat numeric ids.
+      championsFailedAt = now();
       issues.fail('ddragon', `Champion names not read from Data Dragon (${err.message})`);
     }
   }
@@ -262,6 +272,27 @@ export function createApp({
         detailsAt.delete(puuid);
       }
     }
+    // Forget the players no longer followed, unless an entry could not be
+    // resolved (it may be one of them): a player added again weeks later
+    // must not end a game seen back then.
+    if (!results.some((result) => result.problem === 'unresolved')) {
+      for (const puuid of Object.keys(store.data.tracks)) {
+        if (!seen.has(puuid)) delete store.data.tracks[puuid];
+      }
+      const keys = new Set(
+        players
+          .map((player) => player.riotId.toLowerCase())
+          .concat(
+            results
+              .map((result) => parsePlayer(result.input, config.platform))
+              .filter(Boolean)
+              .map((parsed) => `${parsed.gameName}#${parsed.tagLine}`.toLowerCase()),
+          ),
+      );
+      for (const key of Object.keys(store.data.resolved)) {
+        if (!keys.has(key)) delete store.data.resolved[key];
+      }
+    }
     await store.save();
     return results;
   }
@@ -314,6 +345,7 @@ export function createApp({
         changed = (await refreshPlayer(player, { force, createdSet, states, events })) || changed;
       } catch (err) {
         failure = err;
+        changed = changed || err.changed === true;
         if (err instanceof RiotApiError && (err.kind === 'auth' || err.kind === 'rate_limit')) {
           break;
         }
@@ -363,6 +395,9 @@ export function createApp({
     }
 
     const today = localDate(at);
+    // First read since the container started, on another day than the one
+    // remembered: the games played meanwhile set the baseline silently.
+    const silent = !detailsAt.has(puuid) && track.day !== null && track.day !== today;
     track = rollDay(track, today);
     const due =
       force ||
@@ -370,11 +405,18 @@ export function createApp({
       track.day !== today ||
       !detailsAt.has(puuid) ||
       at - detailsAt.get(puuid) >= DETAILS_PERIOD_MS;
+    let detailsError = null;
     if (due) {
-      // Saved before the reads: a failure below keeps what was already learnt.
-      store.data.tracks[puuid] = track;
-      track = await refreshDetails(player, track, events, at);
-      detailsAt.set(puuid, at);
+      // A failure of match-v5 or league-v4 keeps what was learnt before it,
+      // and the live states are still published below.
+      const ctx = { track, silent };
+      try {
+        await refreshDetails(player, ctx, events, at);
+        detailsAt.set(puuid, at);
+      } catch (err) {
+        detailsError = err;
+      }
+      track = ctx.track;
     }
     store.data.tracks[puuid] = track;
 
@@ -395,58 +437,61 @@ export function createApp({
         states.push(...historyStates(gladys, puuid, track, language));
       }
     }
+    if (detailsError) {
+      throw Object.assign(detailsError, { changed: JSON.stringify(track) !== before });
+    }
     return JSON.stringify(track) !== before;
   }
 
-  /** Ranks, games of the day, last match, and the result of a pending game. */
-  async function refreshDetails(player, start, events, at) {
+  /**
+   * Ranks, games of the day, last match, and the result of a pending game.
+   * Updates `ctx.track` step by step, so a failure keeps the earlier steps.
+   */
+  async function refreshDetails(player, ctx, events, at) {
     const { puuid, platform } = player;
     const region = matchRegion(platform);
-    let track = start;
+    const emit = (list) => list.forEach((event) => events.push(sceneEvent(player, event)));
+
+    // The pending match first, by its id: it may have started before
+    // midnight, outside the ids of the day (match-v5 filters on the start).
+    if (ctx.track.pending) {
+      const match = await client.getMatch(region, ctx.track.pending.matchId);
+      const result = match ? toMatchResult(match, puuid) : null;
+      const resolved = resolvePending(ctx.track, result, at);
+      ctx.track =
+        result && !newer(ctx.track.last, result)
+          ? { ...resolved.track, last: result }
+          : resolved.track;
+      emit(resolved.events);
+    }
 
     const ids = await client.getMatchIds(region, puuid, {
       startTime: localMidnight(at) / 1000,
       count: 100,
     });
     let latest = ids[0];
-    if (latest === undefined && !track.last) {
+    if (latest === undefined && !ctx.track.last) {
       // Nothing today: the last match of all, for the "last game" feature.
       [latest] = await client.getMatchIds(region, puuid, { count: 1 });
     }
-    if (latest && latest !== track.last?.matchId) {
+    if (latest && latest !== ctx.track.last?.matchId) {
       const match = await client.getMatch(region, latest);
       const result = match ? toMatchResult(match, puuid) : null;
-      if (result) {
-        track = { ...track, last: result };
-      }
-    }
-    if (track.pending) {
-      const pendingResult =
-        track.last?.matchId === track.pending.matchId
-          ? track.last
-          : ids.includes(track.pending.matchId)
-            ? toMatchResult(await client.getMatch(region, track.pending.matchId), puuid)
-            : null;
-      const resolved = resolvePending(track, pendingResult, at);
-      track = resolved.track;
-      for (const event of resolved.events) {
-        events.push(sceneEvent(player, event));
+      if (result && !newer(ctx.track.last, result)) {
+        ctx.track = { ...ctx.track, last: result };
       }
     }
 
-    const counted = observeGamesToday(track, localDate(at), ids.length);
-    track = counted.track;
-    for (const event of counted.events) {
-      events.push(sceneEvent(player, event));
-    }
+    const counted = observeGamesToday(ctx.track, localDate(at), ids.length, {
+      silent: ctx.silent,
+    });
+    ctx.track = counted.track;
+    emit(counted.events);
 
     const ranks = toRanks(await client.getLeagueEntries(platform, puuid));
-    const ranked = observeRanks(track, ranks);
-    track = ranked.track;
-    for (const event of ranked.events) {
-      events.push(sceneEvent(player, event));
-    }
-    return track;
+    const ranked = observeRanks(ctx.track, ranks);
+    ctx.track = ranked.track;
+    emit(ranked.events);
   }
 
   /** A tracker event as the data of a Gladys scene event. */
@@ -528,6 +573,9 @@ export function createApp({
     if (err instanceof RiotApiError && err.kind === 'rate_limit') {
       const pause = err.retryAfterMs ?? RATE_LIMIT_PAUSE_MS;
       pausedUntil = now() + pause;
+      if (status === null) {
+        await setStatus('unreachable');
+      }
       issues.fail('riot', `Riot API: ${err.message}, pausing ${Math.ceil(pause / 1000)} s`);
       return;
     }
@@ -769,4 +817,9 @@ export function createApp({
       await store.save();
     },
   };
+}
+
+/** True when `known` ended after `candidate` (an older match never replaces the last one). */
+function newer(known, candidate) {
+  return Boolean(known && known.endedAt > candidate.endedAt);
 }

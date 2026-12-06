@@ -57,8 +57,8 @@ Die binären Funktionen und Zähler kannst du in den Szenenbedingungen von Glady
 Jeder Auslöser lässt sich auf einen Spieler beschränken (leer: beliebiger Spieler) und gibt den Spielernamen an die Szene.
 
 - **Spielbeginn**: Ein Spieler startet ein Spiel, bei der nächsten Aktualisierung erkannt. Variablen: Champion, Spielmodus.
-- **Spielende**: Ein Spieler beendet ein Spiel. Das Ereignis wartet, bis Riot das Match veröffentlicht (meist ein bis drei Minuten), um das Ergebnis mitzuliefern; nach 20 Minuten ohne Match wird es mit dem Ergebnis „unbekannt“ ausgelöst. Filter auf das Ergebnis (Sieg, Niederlage, Remake, unbekannt). Variablen: Ergebnis, Champion, Spielmodus, Kills, Tode, Assists, Spieldauer.
-- **Rangänderung**: ein Auf- oder Abstieg der Stufe oder Division, in Solo/Duo oder Flex (Filter auf Warteschlange und Richtung). Ligapunkte allein lösen ihn nicht aus; die erste Platzierung einer Saison ist ein Aufstieg von „Unplatziert“; der Saison-Reset löst nichts aus. Variablen: Warteschlange, vorheriger Rang, neuer Rang, Ligapunkte.
+- **Spielende**: Ein Spieler beendet ein Spiel. Das Ereignis wartet, bis Riot das Match veröffentlicht (meist ein bis drei Minuten), um das Ergebnis mitzuliefern; nach 20 Minuten ohne Match wird es mit dem Ergebnis „unbekannt“ ausgelöst. Filter auf das Ergebnis (Sieg, Niederlage, Remake, unbekannt). Variablen: Ergebnis (als Text), Champion, Spielmodus, Kills, Tode, Assists, Spieldauer.
+- **Rangänderung**: ein Auf- oder Abstieg der Stufe oder Division, in Solo/Duo oder Flex (Filter auf Warteschlange und Richtung). Ligapunkte allein lösen ihn nicht aus; die erste Platzierung einer Saison ist ein Aufstieg von „Unplatziert“; der Saison-Reset löst nichts aus. Variablen: Name der Warteschlange, vorheriger Rang, neuer Rang, Ligapunkte.
 - **Spiele des Tages erreicht**: Der Spieler hat heute die gewählte Anzahl Spiele beendet (1 bis 10). Einmal pro Tag und pro Schwelle: Leg eine Szene pro gewünschter Schwelle an, zum Beispiel eine Warnung bei 3 und die Konsole aus bei 5.
 
 ## Szenen-Aktion
@@ -73,7 +73,7 @@ Jeder Auslöser lässt sich auf einen Spieler beschränken (leer: beliebiger Spi
 
 - Jugendschutz: **Spiele des Tages erreicht**, Léo, 3 Spiele → Nachricht „Letztes Spiel für heute“ senden. Ebenso bei 4 Spielen → die Steckdose des Fernsehers ausschalten.
 - **Spielbeginn**, beliebiger Spieler → das Wohnzimmerlicht dimmen; **Spielende**, Ergebnis Sieg → einen Ton abspielen.
-- **Rangänderung**, Richtung Aufstieg → „{{player_name}} ist jetzt {{new_rank}}“ senden.
+- **Rangänderung**, Richtung Aufstieg → eine Nachricht mit den Variablen Spielername und neuer Rang des Auslösers senden.
 
 ## Aktualisierung und Riot-Limits
 
@@ -95,4 +95,5 @@ Für deinen Schlüssel gelten die Bedingungen von Riot: Behalte ihn für dich un
 - Ein Spiel, das kürzer ist als das Aktualisierungsintervall, erscheint eventuell nie als „im Spiel“, zählt aber trotzdem bei den Spielen des Tages und beim letzten Spiel.
 - Die angezeigten Ränge sind die der Kluft der Beschwörer (Solo/Duo und Flex); Arena und andere Modi haben keine.
 - Höchstens zehn Spieler.
+- Die Spiele des Tages sind die seit Mitternacht **begonnenen** Spiele (Riot filtert nach dem Beginn): Ein um 23:50 gestartetes Spiel zählt für den Vortag.
 - Entwickelt und getestet gegen eine nach ihrer Dokumentation simulierte Riot-API, ohne echten Schlüssel: Rückmeldungen willkommen.

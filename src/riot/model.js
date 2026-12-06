@@ -92,6 +92,7 @@ export function toLiveGame(game, puuid, seenAt) {
     gameMode: String(game.gameMode ?? ''),
     championId: me && Number.isInteger(me.championId) ? me.championId : null,
     startedAt: Number(game.gameStartTime) > 0 ? Number(game.gameStartTime) : seenAt,
+    startKnown: Number(game.gameStartTime) > 0,
   };
 }
 

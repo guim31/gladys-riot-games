@@ -1,8 +1,8 @@
 // -----------------------------------------------------------------------------
 // Repeated failures, logged once.
 //
-// A refresh that fails every minute while Steam is down, a private profile
-// seen at every cycle: each would write the same warning again and again. An issue log keeps, per key, whether the
+// A refresh that fails at every cycle while Riot is down would write the same
+// warning again and again. An issue log keeps, per key, whether the
 // problem is ongoing: the first failure is a warning, the next ones go to
 // debug, and the recovery is one info line.
 // -----------------------------------------------------------------------------

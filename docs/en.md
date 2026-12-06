@@ -57,8 +57,8 @@ The binary and counter features can be used in the scene conditions of Gladys ("
 Every trigger can be narrowed to one player (empty: any player) and gives the player name to the scene.
 
 - **Game starts**: a player enters a game, seen at the next refresh. Variables: champion, game mode.
-- **Game ends**: a player finishes a game. The event waits for Riot to publish the match (usually one to three minutes) to carry its result; after 20 minutes without the match it fires with the result "unknown". Filter on the result (victory, defeat, remake, unknown). Variables: result, champion, game mode, kills, deaths, assists, game length.
-- **Rank changes**: a promotion or demotion of tier or division, in Solo/Duo or Flex (filters on the queue and the direction). League points alone do not fire it; the first placement of a season is a promotion from "Unranked"; the season reset fires nothing. Variables: queue, previous rank, new rank, league points.
+- **Game ends**: a player finishes a game. The event waits for Riot to publish the match (usually one to three minutes) to carry its result; after 20 minutes without the match it fires with the result "unknown". Filter on the result (victory, defeat, remake, unknown). Variables: result (as text), champion, game mode, kills, deaths, assists, game length.
+- **Rank changes**: a promotion or demotion of tier or division, in Solo/Duo or Flex (filters on the queue and the direction). League points alone do not fire it; the first placement of a season is a promotion from "Unranked"; the season reset fires nothing. Variables: queue name, previous rank, new rank, league points.
 - **Games of the day reached**: the player has finished the chosen number of games today (1 to 10). Fires once per day and per threshold: create one scene per threshold you want, for example a warning at 3 and the console switched off at 5.
 
 ## Scene action
@@ -73,7 +73,7 @@ Every trigger can be narrowed to one player (empty: any player) and gives the pl
 
 - Parental control: **Games of the day reached**, Léo, 3 games → send a message "Last game for today". Same with 4 games → switch off the TV socket.
 - **Game starts**, any player → dim the living room lights; **Game ends**, result Victory → play a sound.
-- **Rank changes**, direction Promotion → send "{{player_name}} is now {{new_rank}}".
+- **Rank changes**, direction Promotion → send a message with the player name and new rank variables of the trigger.
 
 ## Refresh and Riot limits
 
@@ -95,4 +95,5 @@ Riot's terms apply to your key: keep it to yourself, and do not use the integrat
 - A game shorter than the refresh interval may never show as "in game", but it still counts in the games of the day and the last game.
 - The ranks shown are the ones of Summoner's Rift (Solo/Duo and Flex); Arena and other modes have none.
 - Ten players at most.
+- The games of the day are the games **started** since midnight (Riot filters on the start): a game started at 23:50 counts for the day before.
 - Developed and tested against a simulated Riot API following its documentation, without a real key: feedback welcome.

@@ -137,3 +137,26 @@ test('model: the loading screen has no start time, the first sighting stands in'
   game.participants[0].puuid = P1;
   assert.equal(toLiveGame(game, P1, 4242).startedAt, 4242);
 });
+
+test('a Riot ID Riot refuses (HTTP 400) is no account, not an outage', async () => {
+  const { client, riot } = setup();
+  riot.failure = { status: 400 };
+  assert.equal(await client.getAccount('europe', 'bad\u0000name', 'EUW'), null);
+});
+
+test('tracker: the real start time replaces the loading-screen guess', async () => {
+  const { observeLive } = await import('../src/tracker.js');
+  const loading = {
+    gameId: '1',
+    queueId: 420,
+    gameMode: 'CLASSIC',
+    championId: 1,
+    startedAt: 500,
+    startKnown: false,
+  };
+  let { track } = observeLive({ liveKnown: true, live: null, pending: null }, loading, 'euw1', 500);
+  ({ track } = observeLive(track, { ...loading, startedAt: 420, startKnown: true }, 'euw1', 620));
+  assert.equal(track.live.startedAt, 420);
+  ({ track } = observeLive(track, { ...loading, startedAt: 420, startKnown: true }, 'euw1', 740));
+  assert.equal(track.live.startedAt, 420);
+});

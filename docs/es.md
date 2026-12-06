@@ -57,8 +57,8 @@ Las funciones binarias y los contadores se pueden usar en las condiciones de esc
 Cada disparador puede limitarse a un jugador (vacío: cualquier jugador) y pasa el nombre del jugador a la escena.
 
 - **Inicio de partida**: un jugador entra en una partida, detectado en la siguiente actualización. Variables: campeón, modo de juego.
-- **Fin de partida**: un jugador termina una partida. El evento espera a que Riot publique el partido (normalmente de uno a tres minutos) para incluir su resultado; tras 20 minutos sin el partido, se dispara con el resultado «desconocido». Filtro por resultado (victoria, derrota, remake, desconocido). Variables: resultado, campeón, modo de juego, asesinatos, muertes, asistencias, duración.
-- **Cambio de rango**: un ascenso o descenso de nivel o de división, en Solo/Dúo o Flexible (filtros por cola y sentido). Los puntos de liga por sí solos no lo disparan; el primer posicionamiento de una temporada es un ascenso desde «Sin clasificar»; el reinicio de temporada no dispara nada. Variables: cola, rango anterior, nuevo rango, puntos de liga.
+- **Fin de partida**: un jugador termina una partida. El evento espera a que Riot publique el partido (normalmente de uno a tres minutos) para incluir su resultado; tras 20 minutos sin el partido, se dispara con el resultado «desconocido». Filtro por resultado (victoria, derrota, remake, desconocido). Variables: resultado (en texto), campeón, modo de juego, asesinatos, muertes, asistencias, duración.
+- **Cambio de rango**: un ascenso o descenso de nivel o de división, en Solo/Dúo o Flexible (filtros por cola y sentido). Los puntos de liga por sí solos no lo disparan; el primer posicionamiento de una temporada es un ascenso desde «Sin clasificar»; el reinicio de temporada no dispara nada. Variables: nombre de la cola, rango anterior, nuevo rango, puntos de liga.
 - **Partidas del día alcanzadas**: el jugador ha terminado hoy el número de partidas elegido (de 1 a 10). Una vez al día y por umbral: cree una escena por cada umbral deseado, por ejemplo un aviso a las 3 y la consola apagada a las 5.
 
 ## Acción de escena
@@ -73,7 +73,7 @@ Cada disparador puede limitarse a un jugador (vacío: cualquier jugador) y pasa 
 
 - Control parental: **Partidas del día alcanzadas**, Léo, 3 partidas → enviar el mensaje «Última partida por hoy». Lo mismo con 4 partidas → apagar el enchufe del televisor.
 - **Inicio de partida**, cualquier jugador → atenuar las luces del salón; **Fin de partida**, resultado Victoria → reproducir un sonido.
-- **Cambio de rango**, sentido Ascenso → enviar «{{player_name}} ahora es {{new_rank}}».
+- **Cambio de rango**, sentido Ascenso → enviar un mensaje con las variables nombre del jugador y nuevo rango del disparador.
 
 ## Actualización y límites de Riot
 
@@ -95,4 +95,5 @@ Las condiciones de Riot se aplican a su clave: guárdela para usted y no use la 
 - Una partida más corta que el intervalo de actualización puede no aparecer nunca «en partida», pero cuenta igualmente en las partidas del día y en la última partida.
 - Los rangos mostrados son los de la Grieta del Invocador (Solo/Dúo y Flexible); Arena y los demás modos no tienen.
 - Diez jugadores como máximo.
+- Las partidas del día son las partidas **iniciadas** desde medianoche (Riot filtra por el inicio): una partida iniciada a las 23:50 cuenta para el día anterior.
 - Desarrollada y probada contra una API de Riot simulada según su documentación, sin clave real: se agradecen sus comentarios.

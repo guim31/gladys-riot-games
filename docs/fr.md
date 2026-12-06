@@ -57,8 +57,8 @@ Les fonctionnalités binaires et compteurs servent dans les conditions de scène
 Chaque déclencheur peut être limité à un joueur (vide : n'importe lequel) et donne le nom du joueur à la scène.
 
 - **Début de partie** : un joueur entre dans une partie, vu au rafraîchissement suivant. Variables : champion, mode de jeu.
-- **Fin de partie** : un joueur termine une partie. L'événement attend que Riot publie le match (en général une à trois minutes) pour porter son résultat ; au bout de 20 minutes sans le match, il part avec le résultat « inconnu ». Filtre sur le résultat (victoire, défaite, remake, inconnu). Variables : résultat, champion, mode de jeu, éliminations, morts, assistances, durée.
-- **Changement de rang** : une promotion ou une rétrogradation de palier ou de division, en Solo/Duo ou en Flexible (filtres sur la file et le sens). Les points de ligue seuls ne le déclenchent pas ; le premier placement d'une saison est une promotion depuis « Non classé » ; la remise à zéro de saison ne déclenche rien. Variables : file, rang précédent, nouveau rang, points de ligue.
+- **Fin de partie** : un joueur termine une partie. L'événement attend que Riot publie le match (en général une à trois minutes) pour porter son résultat ; au bout de 20 minutes sans le match, il part avec le résultat « inconnu ». Filtre sur le résultat (victoire, défaite, remake, inconnu). Variables : résultat (en texte), champion, mode de jeu, éliminations, morts, assistances, durée.
+- **Changement de rang** : une promotion ou une rétrogradation de palier ou de division, en Solo/Duo ou en Flexible (filtres sur la file et le sens). Les points de ligue seuls ne le déclenchent pas ; le premier placement d'une saison est une promotion depuis « Non classé » ; la remise à zéro de saison ne déclenche rien. Variables : nom de la file, rang précédent, nouveau rang, points de ligue.
 - **Parties du jour atteintes** : le joueur a terminé aujourd'hui le nombre de parties choisi (1 à 10). Une seule fois par jour et par seuil : créez une scène par seuil voulu, par exemple un avertissement à 3 et la console coupée à 5.
 
 ## Action de scène
@@ -73,7 +73,7 @@ Chaque déclencheur peut être limité à un joueur (vide : n'importe lequel) et
 
 - Contrôle parental : **Parties du jour atteintes**, Léo, 3 parties → envoyer le message « Dernière partie pour aujourd'hui ». Même chose à 4 parties → couper la prise de la télé.
 - **Début de partie**, n'importe quel joueur → baisser les lumières du salon ; **Fin de partie**, résultat Victoire → jouer un son.
-- **Changement de rang**, sens Promotion → envoyer « {{player_name}} est maintenant {{new_rank}} ».
+- **Changement de rang**, sens Promotion → envoyer un message avec les variables nom du joueur et nouveau rang du déclencheur.
 
 ## Rafraîchissement et limites de Riot
 
@@ -95,4 +95,5 @@ Les conditions de Riot s'appliquent à votre clé : gardez-la pour vous, et n'ut
 - Une partie plus courte que l'intervalle de rafraîchissement peut ne jamais apparaître « en partie », mais elle compte quand même dans les parties du jour et la dernière partie.
 - Les rangs affichés sont ceux de la Faille de l'invocateur (Solo/Duo et Flexible) ; l'Arène et les autres modes n'en ont pas.
 - Dix joueurs au plus.
+- Les parties du jour sont les parties **commencées** depuis minuit (Riot filtre sur le début) : une partie lancée à 23 h 50 compte pour la veille.
 - Développée et testée contre une API Riot simulée d'après sa documentation, sans vraie clé : vos retours sont les bienvenus.

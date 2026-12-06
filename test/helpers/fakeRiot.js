@@ -55,6 +55,8 @@ export function createFakeRiot({ now = () => Date.now() } = {}) {
     unpublished: new Set(),
     /** null, or a forced failure: { status, retryAfter } or { error } (network). */
     failure: null,
+    /** Answer 503 to every path starting with this (one API down). */
+    failPath: null,
     /** Enforce the limits of a personal key. */
     enforceLimits: true,
     requests: [],
@@ -102,7 +104,10 @@ export function createFakeRiot({ now = () => Date.now() } = {}) {
         assists: kda[2],
       });
       match.metadata.participants[0] = puuid;
-      riot.history.get(puuid).unshift({ id, start: match.info.gameCreation, match });
+      const history = riot.history.get(puuid);
+      history.push({ id, start: match.info.gameCreation, match });
+      // match-v5 answers the newest first.
+      history.sort((a, b) => b.start - a.start);
       if (!publish) {
         riot.unpublished.add(id);
       }
@@ -135,6 +140,9 @@ export function createFakeRiot({ now = () => Date.now() } = {}) {
         return ddragon(url);
       }
       const [host] = url.host.split('.');
+      if (riot.failPath && url.pathname.startsWith(riot.failPath)) {
+        return status(503);
+      }
       if (riot.failure?.status) {
         return status(riot.failure.status, riot.failure.retryAfter);
       }

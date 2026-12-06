@@ -524,3 +524,62 @@ test('a device added in Gladys gets every state again at once', async () => {
     await world.cleanup();
   }
 });
+
+test('a game across midnight still ends with its result', async () => {
+  const world = await createWorld({
+    clock: { now: Date.parse('2026-06-15T23:40:00+02:00') },
+    setup: ({ riot, clock }) => {
+      riot.addMatch(P1, 7100000001, clock.now - 3600000);
+    },
+  });
+  try {
+    world.riot.startGame(P1, { gameId: 7100000002 });
+    await world.tick(10);
+    await world.tick(20);
+    world.riot.endGame(P1, { win: false });
+    await world.tick();
+    const [ended] = world.events('game_ended');
+    assert.equal(ended.data.result, 'loss');
+    assert.equal(ended.data.minutes, 30);
+  } finally {
+    await world.cleanup();
+  }
+});
+
+test('match-v5 down: the live states are still published', async () => {
+  const world = await createWorld();
+  try {
+    await world.add(P1);
+    world.riot.startGame(P1, { championId: 222 });
+    world.riot.failPath = '/lol/match/v5/';
+    await world.tick(31);
+    assert.equal(world.state(P1, 'in_game'), 1);
+    assert.equal(world.state(P1, 'champion'), 'Jinx');
+  } finally {
+    await world.cleanup();
+  }
+});
+
+test('restarted the next day: the games played meanwhile fire no threshold', async () => {
+  const first = await createWorld();
+  await first.app.stop();
+  // The fake Riot counts its rate limits on the first world's clock: share it.
+  const clock = first.clock;
+  clock.now = Date.parse('2026-06-16T15:00:00+02:00');
+  for (let i = 0; i < 3; i += 1) {
+    first.riot.addMatch(P1, 7200000000 + i, clock.now - (i + 1) * 3600000);
+  }
+  const second = await createWorld({ dataDir: first.dir, clock, riot: first.riot });
+  try {
+    assert.deepEqual(second.events('games_today'), []);
+    second.riot.addMatch(P1, 7200000010, clock.now + 60000);
+    await second.tick(31);
+    assert.deepEqual(
+      second.events('games_today').map((event) => event.data.games),
+      ['4'],
+    );
+  } finally {
+    await second.cleanup();
+    await first.cleanup();
+  }
+});

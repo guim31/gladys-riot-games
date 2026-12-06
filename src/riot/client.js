@@ -32,7 +32,7 @@ const LOCALES = { en: 'en_US', fr: 'fr_FR', de: 'de_DE', es: 'es_ES' };
 
 export class RiotApiError extends Error {
   /**
-   * @param {'auth' | 'rate_limit' | 'not_found' | 'network' | 'http' | 'bad_response'} kind
+   * @param {'auth' | 'rate_limit' | 'not_found' | 'bad_request' | 'network' | 'http' | 'bad_response'} kind
    * @param {string} message
    * @param {object} [extra]
    * @param {number} [extra.status]
@@ -102,7 +102,7 @@ export function createRiotClient({
       throw new RiotApiError('network', `${host} unreachable (${reason})`);
     }
     const host = new URL(url).host;
-    if (response.status === 401 || response.status === 403) {
+    if (riot && (response.status === 401 || response.status === 403)) {
       throw new RiotApiError('auth', `Riot refused the API key (HTTP ${response.status})`, {
         status: response.status,
       });
@@ -112,6 +112,11 @@ export function createRiotClient({
       throw new RiotApiError('rate_limit', 'Riot API rate limit reached (HTTP 429)', {
         status: 429,
         retryAfterMs: Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : undefined,
+      });
+    }
+    if (response.status === 400) {
+      throw new RiotApiError('bad_request', `Request refused by ${host} (HTTP 400)`, {
+        status: 400,
       });
     }
     if (response.status === 404) {
@@ -156,7 +161,8 @@ export function createRiotClient({
           tagLine: String(body.tagLine ?? tagLine),
         };
       } catch (err) {
-        if (err.kind === 'not_found') {
+        // A Riot ID with characters Riot refuses is a 400: no such account.
+        if (err.kind === 'not_found' || err.kind === 'bad_request') {
           return null;
         }
         throw err;
