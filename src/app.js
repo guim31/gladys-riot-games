@@ -106,6 +106,8 @@ export function createApp({
   let players = [];
   /** When the ranks and games of each player were last read, by PUUID. */
   const detailsAt = new Map();
+  /** Players whose next successful details read sets a silent baseline (new day after a restart). */
+  const silentBaseline = new Set();
   /** 'ok' | 'not_configured' | 'auth' | 'unreachable' | 'no_player' — what Gladys was last told. */
   let status = null;
   let riotDown = false;
@@ -397,7 +399,10 @@ export function createApp({
     const today = localDate(at);
     // First read since the container started, on another day than the one
     // remembered: the games played meanwhile set the baseline silently.
-    const silent = !detailsAt.has(puuid) && track.day !== null && track.day !== today;
+    if (!detailsAt.has(puuid) && track.day !== null && track.day !== today) {
+      silentBaseline.add(puuid);
+    }
+    const silent = silentBaseline.has(puuid);
     track = rollDay(track, today);
     const due =
       force ||
@@ -413,6 +418,7 @@ export function createApp({
       try {
         await refreshDetails(player, ctx, events, at);
         detailsAt.set(puuid, at);
+        silentBaseline.delete(puuid);
       } catch (err) {
         detailsError = err;
       }
