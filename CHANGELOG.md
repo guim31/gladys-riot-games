@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
 - League of Legends players followed by Riot ID (`name#tag`, optional `@server`), up to 10, through the official
@@ -22,3 +24,6 @@ the notes of the version's GitHub Release.
   dashboard widget.
 - Requests kept under the limits of a personal key; pause on a 429 for the time Riot asks.
 - Feature names, champions, queues and messages in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-riot-games/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-riot-games/releases/tag/v1.0.0
